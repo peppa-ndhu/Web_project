@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小游戏</title>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #game-container {
+            width: 50%;
+            height: 80vh;
+            border: 2px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #player {
+            width: 50px;
+            height: 50px;
+            background-color: #3498db;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 0.1s ease-out;
+        }
+
+        .platform {
+            width: 100px;
+            height: 20px;
+            background-color: #27ae60;
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="player"></div>
+    </div>
+
+    <script>
+        const player = document.getElementById('player');
+        const gameContainer = document.getElementById('game-container');
+
+        const playerSpeed = 10;
+        const platformSpeed = 2;
+        const gravity = 1;
+        const platformInterval = 5000;
+
+        let isJumping = false;
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') {
+                movePlayer('left');
+            } else if (event.key === 'ArrowRight') {
+                movePlayer('right');
+            } else if (event.key === 'ArrowUp' && !isJumping) {
+                jump();
+            }
+        });
+
+        function movePlayer(direction) {
+            const playerPosition = player.offsetLeft;
+            const gameWidth = gameContainer.clientWidth;
+            const playerWidth = player.clientWidth;
+
+            if (direction === 'left' && playerPosition - playerSpeed > 0) {
+                player.style.left = `${playerPosition - playerSpeed}px`;
+                alert
+            } else if (direction === 'right' && playerPosition + playerWidth + playerSpeed < gameWidth) {
+                player.style.left = `${playerPosition + playerSpeed}px`;
+            }
+        }
+
+        function jump() {
+            isJumping = true;
+            player.style.bottom = `${parseInt(player.style.bottom) + 100}px`; // Jump height
+            setTimeout(() => {
+                player.style.bottom = '0';
+                isJumping = false;
+            }, 500); // Jump duration
+        }
+
+        function createPlatform() {
+            const platform = document.createElement('div');
+            platform.className = 'platform';
+            const platformX = Math.floor(Math.random() * (gameContainer.clientWidth - 100));
+            platform.style.left = `${platformX}px`;
+            platform.style.bottom = '0';
+            gameContainer.appendChild(platform);
+            movePlatform(platform);
+        }
+
+        function movePlatform(platform) {
+            const movePlatformInterval = setInterval(() => {
+                const currentBottom = parseInt(platform.style.bottom);
+                platform.style.bottom = `${currentBottom + platformSpeed}px`;
+
+                if (currentBottom > gameContainer.clientHeight) {
+                    platform.remove();
+                    clearInterval(movePlatformInterval);
+                }
+
+                const playerBottom = parseInt(player.style.bottom);
+                const playerLeft = parseInt(player.style.left);
+                const platformLeft = parseInt(platform.style.left);
+                const platformWidth = parseInt(platform.style.width);
+
+                if (
+                    currentBottom < playerBottom &&
+                    currentBottom + platformSpeed >= playerBottom &&
+                    playerBottom <= gameContainer.clientHeight - player.clientHeight &&
+                    playerLeft + player.clientWidth > platformLeft &&
+                    playerLeft < platformLeft + platformWidth
+                ) {
+                    player.style.bottom = `${currentBottom}px`;
+                    isJumping = false;
+                }
+            }, 16);
+        }
+
+        function applyGravity() {
+            setInterval(() => {
+                if (!isJumping && parseInt(player.style.bottom) > 0) {
+                    player.style.bottom = `${parseInt(player.style.bottom) - gravity}px`;
+                }
+            }, 16);
+        }
+
+        function gameLoop() {
+            createPlatform();
+            setTimeout(gameLoop, platformInterval);
+        }
+
+        applyGravity();
+        gameLoop();
+    </script>
+</body>
+</html>
